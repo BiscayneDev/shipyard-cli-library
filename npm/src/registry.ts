@@ -127,7 +127,7 @@ function parseRegistryEntry(value: unknown): RegistryEntry {
 }
 
 function normalizeName(value: string): string {
-  return value.toLowerCase().replace(/^pp-/, "").replace(/-pp-cli$/, "").replace(/[^a-z0-9]+/g, "-");
+  return value.trim().toLowerCase().replace(/^pp-/, "").replace(/-pp-cli$/, "").replace(/[^a-z0-9]+/g, "-");
 }
 
 function requiredString(value: Record<string, unknown>, key: string): string {
