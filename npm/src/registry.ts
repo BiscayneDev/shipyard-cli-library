@@ -165,9 +165,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function parseGoModulePath(goMod: string): string | null {
   for (const line of goMod.split(/\r?\n/)) {
-    const match = line.match(/^module\s+(\S+)/);
+    // Match: optional whitespace, module directive, at least one space, quoted OR bare path, optional comment
+    const match = line.match(/^\s*module\s+("[^"]+"|[^\s"]+)(?:\s*\/\/.*)?\s*$/);
     if (match) {
-      return match[1]!;
+      let path = match[1]!;
+      if (path.startsWith('"') && path.endsWith('"')) {
+        if (path.length < 2) {
+          return null;
+        }
+        path = path.slice(1, -1);
+        if (path.includes('"')) {
+          return null; // Malformed: inner quotes
+        }
+      } else if (path.includes('"')) {
+        return null; // Malformed: only closing or stray quote
+      }
+      return path;
     }
   }
   return null;
